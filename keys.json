@@ -6,10 +6,8 @@
             "limit": 0,
             "used": 0,
             "expiry": "2027-07-27 23:59:59"
-        }
-    ]
-}
-{
+        },
+        {
             "username": "ayaz khan",
             "key": "AYAZ_KHAN_30D_10D_2026",
             "limit": 10,
