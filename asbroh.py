@@ -62,33 +62,6 @@ def banner():
 {C}──────────────────────────────────────────────────{RS}
     """)
 
-# ========== CHECK FOR UPDATES ==========
-def check_update():
-    print(f"{Y}[*] Checking for updates...{RS}")
-    try:
-        r = requests.get(GITHUB_RAW, timeout=5)
-        if r.status_code == 200:
-            content = r.text
-            m = re.search(r'VERSION\s*=\s*"([\d.]+)"', content)
-            if m:
-                latest = m.group(1)
-                if latest != VERSION:
-                    print(f"{G}[+] New version {latest} available!{RS}")
-                    print(f"{Y}[!] Updating automatically...{RS}")
-                    with open("/sdcard/asbroh.py", "w") as f:
-                        f.write(content)
-                    print(f"{G}[+] Update complete! Please restart.{RS}")
-                    time.sleep(2)
-                    os.execv(sys.executable, [sys.executable] + sys.argv)
-                else:
-                    print(f"{G}[+] You have latest version ({VERSION}){RS}")
-            else:
-                print(f"{Y}[!] Could not check version{RS}")
-        else:
-            print(f"{Y}[!] Update check failed{RS}")
-    except:
-        print(f"{Y}[!] Network error{RS}")
-    time.sleep(1)
 
 # ========== INSTALL DEPENDENCIES ==========
 def install_dependencies():
