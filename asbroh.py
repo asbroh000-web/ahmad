@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-# AS BROH v3.2 - FINAL (Gallery Fix + Auto Update + Developer ID)
+# AS BROH v3.3 - PROFESSIONAL EDITION
 # Developed by AS AHMAD SHAMIM
 # Telegram: https://t.me/asahmadshamim
+# Channel: https://t.me/as_tech_house
 
 import os
 import sys
@@ -13,6 +14,14 @@ import hashlib
 import requests
 from datetime import datetime
 
+# ========== CONFIG ==========
+VERSION = "3.3"
+DEV_NAME = "AS AHMAD SHAMIM"
+DEV_ID = "@asahmadshamim"
+CHANNEL = "https://t.me/as_tech_house"
+KEYS_URL = "https://raw.githubusercontent.com/asbroh000-web/ahmad/main/keys.json"
+GITHUB_RAW = "https://raw.githubusercontent.com/asbroh000-web/ahmad/main/asbroh.py"
+
 # ========== COLOR CODES ==========
 R = '\033[91m'
 G = '\033[92m'
@@ -23,11 +32,6 @@ C = '\033[96m'
 W = '\033[97m'
 BR = '\033[1m'
 RS = '\033[0m'
-
-VERSION = "3.2"
-KEYS_URL = "https://raw.githubusercontent.com/asbroh000-web/ahmad/main/keys.json"
-GITHUB_RAW = "https://raw.githubusercontent.com/asbroh000-web/ahmad/main/asbroh.py"
-DEV_ID = "@asahmadshamim"
 
 # ========== CLEAR ==========
 def clear():
@@ -53,7 +57,7 @@ def banner():
 
 {RS}{Y}{BR}===========================================
 {RS}{W}{BR}     UNIVERSAL VIDEO/AUDIO DOWNLOADER
-{RS}{G}{BR}          FINAL v3.2 · ALL FIXED
+{RS}{G}{BR}        PROFESSIONAL · v3.3
 {RS}{Y}{BR}==========================================={RS}
 {C}──────────────────────────────────────────────────{RS}
     """)
@@ -70,10 +74,10 @@ def check_update():
                 latest = m.group(1)
                 if latest != VERSION:
                     print(f"{G}[+] New version {latest} available!{RS}")
-                    print(f"{Y}[!] Updating...{RS}")
+                    print(f"{Y}[!] Updating automatically...{RS}")
                     with open("/sdcard/asbroh.py", "w") as f:
                         f.write(content)
-                    print(f"{G}[+] Update complete! Restarting...{RS}")
+                    print(f"{G}[+] Update complete! Please restart.{RS}")
                     time.sleep(2)
                     os.execv(sys.executable, [sys.executable] + sys.argv)
                 else:
@@ -85,6 +89,29 @@ def check_update():
     except:
         print(f"{Y}[!] Network error{RS}")
     time.sleep(1)
+
+# ========== INSTALL DEPENDENCIES ==========
+def install_dependencies():
+    print(f"{Y}[*] Installing dependencies...{RS}")
+    os.system("pkg update -y 2>/dev/null")
+    os.system("pkg install python ffmpeg wget -y 2>/dev/null")
+    os.system("python -m pip install yt-dlp requests 2>/dev/null")
+    print(f"{G}[+] All dependencies installed!{RS}")
+    time.sleep(1)
+
+def check_ytdlp():
+    try:
+        subprocess.run(["yt-dlp", "--version"], capture_output=True, check=True)
+        return True
+    except:
+        return False
+
+def check_ffmpeg():
+    try:
+        subprocess.run(["ffmpeg", "-version"], capture_output=True, check=True)
+        return True
+    except:
+        return False
 
 # ========== KEY SYSTEM ==========
 def verify_key(key):
@@ -109,43 +136,22 @@ def verify_key(key):
     except:
         return False
 
-# ========== INSTALL ==========
-def install():
-    print(f"{Y}[*] Installing dependencies...{RS}")
-    os.system("pkg update -y 2>/dev/null")
-    os.system("pkg install python ffmpeg wget -y 2>/dev/null")
-    os.system("python -m pip install yt-dlp requests 2>/dev/null")
-    print(f"{G}[+] Done!{RS}")
-    time.sleep(1)
-
-def check_ytdlp():
-    try:
-        subprocess.run(["yt-dlp", "--version"], capture_output=True, check=True)
-        return True
-    except:
-        return False
-
-def check_ffmpeg():
-    try:
-        subprocess.run(["ffmpeg", "-version"], capture_output=True, check=True)
-        return True
-    except:
-        return False
-
 # ========== REFRESH GALLERY ==========
 def refresh_gallery():
-    """Trigger Android media scan to show files in gallery"""
     try:
-        # Method 1: Use media scanner
         os.system("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/ 2>/dev/null")
-        # Method 2: Use media provider (Android 10+)
         os.system("cmd media scanner /sdcard/Download/ 2>/dev/null")
-        # Method 3: Touch a dummy file to trigger scan
-        os.system("touch /sdcard/Download/.nomedia 2>/dev/null")
-        os.system("rm -f /sdcard/Download/.nomedia 2>/dev/null")
         print(f"{G}[+] Gallery refreshed!{RS}")
     except:
         pass
+
+# ========== FORMAT SIZE ==========
+def format_size(bytes):
+    for unit in ['B', 'KB', 'MB', 'GB']:
+        if bytes < 1024.0:
+            return f"{bytes:.1f} {unit}"
+        bytes /= 1024.0
+    return f"{bytes:.1f} TB"
 
 # ========== DOWNLOAD ==========
 def clean_url(url):
@@ -186,7 +192,7 @@ def clean_url(url):
     return url
 
 def convert_url(url):
-    print(f"{Y}[!] Analyzing...{RS}")
+    print(f"{Y}[!] Analyzing URL...{RS}")
     m = re.search(r'(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([a-zA-Z0-9_-]{11})', url)
     if m:
         return f"https://www.youtube.com/watch?v={m.group(1)}"
@@ -228,7 +234,7 @@ def get_info(url):
     except:
         return None
 
-def download(url, quality_label, quality_code):
+def download(url, quality_label, quality_code, quality_size):
     url = clean_url(url)
     platform = get_platform(url)
     if platform == "Unknown":
@@ -260,10 +266,10 @@ def download(url, quality_label, quality_code):
                         pass
     print(f"{C}[+] Platform: {platform}{RS}")
     print(f"{C}[+] URL: {url}{RS}")
-    print(f"{Y}[*] Checking...{RS}")
+    print(f"{Y}[*] Checking video info...{RS}")
     info = get_info(url)
     if info is None:
-        print(f"{R}❌ Not found!{RS}")
+        print(f"{R}❌ Video not found!{RS}")
         return
     title = info.get('title', 'Unknown')
     dur = info.get('duration', 0)
@@ -303,7 +309,7 @@ def download(url, quality_label, quality_code):
         url
     ]
     print(f"\n{G}[+] Downloading...{RS}")
-    print(f"{C}[+] Quality: {quality_label}{RS}\n")
+    print(f"{C}[+] Quality: {quality_label} (~{quality_size}){RS}\n")
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
     last = 0
     success = False
@@ -394,41 +400,46 @@ def download_audio(url, quality_label):
         print(f"\n{R}{BR}[✘] FAILED.{RS}")
 
 def quality_menu(mode):
+    # Size estimates
+    sizes = {
+        "video": {"1": "~50 MB", "2": "~80 MB", "3": "~150 MB", "4": "~250 MB"},
+        "audio": {"1": "~3 MB", "2": "~5 MB", "3": "~8 MB", "4": "~12 MB"}
+    }
     while True:
         print(f"\n{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
         if mode == "audio":
-            print(f"{Y}{BR}   ⚡ AUDIO QUALITY{RS}")
+            print(f"{Y}{BR}   ⚡ SELECT AUDIO QUALITY{RS}")
         else:
-            print(f"{Y}{BR}   ⚡ VIDEO QUALITY{RS}")
+            print(f"{Y}{BR}   ⚡ SELECT VIDEO QUALITY{RS}")
         print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
         if mode == "audio":
-            print(f"{B}   [1] Low (64kbps){RS}")
-            print(f"{B}   [2] Medium (128kbps){RS}")
-            print(f"{B}   [3] High (192kbps){RS}")
-            print(f"{B}   [4] Best (320kbps){RS}")
+            print(f"{B}   [1] Low (64kbps) - {sizes['audio']['1']}{RS}")
+            print(f"{B}   [2] Medium (128kbps) - {sizes['audio']['2']}{RS}")
+            print(f"{B}   [3] High (192kbps) - {sizes['audio']['3']}{RS}")
+            print(f"{B}   [4] Best (320kbps) - {sizes['audio']['4']}{RS}")
         else:
-            print(f"{B}   [1] 360p{RS}")
-            print(f"{B}   [2] 480p{RS}")
-            print(f"{B}   [3] 720p{RS}")
-            print(f"{B}   [4] Best{RS}")
+            print(f"{B}   [1] 360p - {sizes['video']['1']}{RS}")
+            print(f"{B}   [2] 480p - {sizes['video']['2']}{RS}")
+            print(f"{B}   [3] 720p - {sizes['video']['3']}{RS}")
+            print(f"{B}   [4] Best - {sizes['video']['4']}{RS}")
         print(f"{R}   [0] Back{RS}")
         print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
         choice = input(f"{W}Your Choice (1-4/0): {RS}").strip()
         if choice == "0":
-            return None, None
+            return None, None, None
         if choice in ["1", "2", "3", "4"]:
             if mode == "audio":
                 qmap = {"1":"Low (64kbps)", "2":"Medium (128kbps)", "3":"High (192kbps)", "4":"Best (320kbps)"}
             else:
                 qmap = {"1":"360p", "2":"480p", "3":"720p", "4":"Best"}
-            return qmap[choice], choice
+            return qmap[choice], choice, sizes[mode][choice]
         else:
-            print(f"{R}Invalid!{RS}")
+            print(f"{R}Invalid! Enter 1-4 or 0.{RS}")
             time.sleep(1)
 
 def download_from_url():
     banner()
-    print(f"{R}{BR}═══ DOWNLOADER ═══{RS}\n")
+    print(f"{R}{BR}═══ UNIVERSAL DOWNLOADER ═══{RS}\n")
     print(f"{Y}🌍 Paste ANY video URL{RS}")
     print(f"{C}   YouTube, Facebook, TikTok, Instagram, etc.{RS}\n")
     url = input(f"{G}Enter URL: {RS}").strip()
@@ -437,65 +448,79 @@ def download_from_url():
         time.sleep(1.5)
         return
     print(f"\n{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
-    print(f"{Y}{BR}   📌 MODE{RS}")
+    print(f"{Y}{BR}   📌 SELECT MODE{RS}")
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
     print(f"{B}   [1] Video + Audio (MP4){RS}")
     print(f"{B}   [2] Audio Only (MP3){RS}")
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
     mode = input(f"{W}Your Choice (1-2): {RS}").strip()
     if mode == "2":
-        quality, qcode = quality_menu("audio")
+        quality, qcode, size = quality_menu("audio")
         if quality:
             download_audio(url, quality)
-            input(f"\n{W}Press Enter...{RS}")
+            input(f"\n{W}Press Enter to return...{RS}")
     else:
-        quality, qcode = quality_menu("video")
+        quality, qcode, size = quality_menu("video")
         if quality:
-            download(url, quality, qcode)
-            input(f"\n{W}Press Enter...{RS}")
+            download(url, quality, qcode, size)
+            input(f"\n{W}Press Enter to return...{RS}")
 
 def tutorial():
     banner()
     print(f"{C}{BR}═══════════════════════════════════{RS}")
-    print(f"{Y}{BR}     📘 TUTORIAL{RS}")
+    print(f"{Y}{BR}     📘 TUTORIAL - AS BROH v3.3{RS}")
     print(f"{C}═══════════════════════════════════{RS}\n")
-    print(f"{W}1. Enter your KEY{RS}")
-    print(f"{W}2. Select Download Media{RS}")
-    print(f"{W}3. Paste video URL{RS}")
-    print(f"{W}4. Choose Video or Audio{RS}")
-    print(f"{W}5. Select quality{RS}")
-    print(f"{W}6. Download starts!{RS}")
-    print(f"{G}   Saved: /sdcard/Download/{RS}")
-    print(f"{G}   Check Gallery!{RS}\n")
-    print(f"{G}{BR}✅ TIPS:{RS}")
-    print(f"{C}• Use 'Best' if fails{RS}")
-    print(f"{C}• Key works on ANY device{RS}")
+    print(f"{W}📌 How to use:{RS}")
     print(f"{C}───────────────────────────────────{RS}")
-    print(f"{Y}Developer: {DEV_ID}{RS}")
-    print(f"{Y}Telegram: https://t.me/asahmadshamim{RS}")
-    input(f"\n{W}Press Enter...{RS}")
+    print(f"{W}1. Enter your KEY{RS}")
+    print(f"{W}2. Select [1] Download Media{RS}")
+    print(f"{W}3. Paste any video URL{RS}")
+    print(f"{W}4. Choose Video (MP4) or Audio (MP3){RS}")
+    print(f"{W}5. Select quality{RS}")
+    print(f"{W}6. Download starts automatically!{RS}")
+    print(f"{G}   File saved in: /sdcard/Download/{RS}\n")
+    print(f"{G}{BR}✅ TIPS:{RS}")
+    print(f"{C}• Use 'Best' quality if download fails{RS}")
+    print(f"{C}• KEY works on ANY device{RS}")
+    print(f"{C}• Check Gallery after download{RS}")
+    print(f"{C}───────────────────────────────────{RS}")
+    print(f"{Y}👨‍💻 Developer: {DEV_NAME}{RS}")
+    print(f"{Y}📱 Telegram: {DEV_ID}{RS}")
+    print(f"{Y}📢 Channel: {CHANNEL}{RS}")
+    input(f"\n{W}Press Enter to return...{RS}")
 
 # ========== MAIN ==========
 def main():
+    # Check dependencies first
     if not check_ytdlp() or not check_ffmpeg():
-        install()
+        install_dependencies()
     
     # Check for updates
     check_update()
     
-    # KEY check only
+    # KEY verification
     banner()
-    print(f"{Y}{BR}🔐 ENTER KEY{RS}")
+    print(f"{Y}{BR}🔐 KEY REQUIRED{RS}")
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
-    key = input(f"{G}Key: {RS}").strip()
+    print(f"{W}Enter your key to use AS BROH{RS}")
+    print(f"{Y}If you don't have key, contact developer.{RS}\n")
+    key = input(f"{G}Enter Key: {RS}").strip()
     if not verify_key(key):
         print(f"{R}❌ Invalid Key!{RS}")
-        print(f"{Y}Contact Developer: {DEV_ID}{RS}")
-        print(f"{Y}https://t.me/asahmadshamim{RS}")
+        print(f"{Y}Contact Developer:{RS}")
+        print(f"{Y}📱 {DEV_ID}{RS}")
+        print(f"{Y}📢 {CHANNEL}{RS}")
         time.sleep(3)
         sys.exit(1)
-    print(f"{G}✅ Verified!{RS}")
-    time.sleep(1)
+    
+    # Show developer info after verification
+    print(f"\n{G}✅ Key Verified!{RS}")
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
+    print(f"{Y}👨‍💻 Developer: {DEV_NAME}{RS}")
+    print(f"{Y}📱 Telegram: {DEV_ID}{RS}")
+    print(f"{Y}📢 Channel: {CHANNEL}{RS}")
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
+    time.sleep(2)
     
     while True:
         banner()
@@ -507,9 +532,9 @@ def main():
         print(f"{C} ────────────────────────────{RS}")
         print(f"{G}✅ VIDEO + AUDIO = MP4{RS}")
         print(f"{G}✅ AUDIO ONLY = MP3{RS}")
-        print(f"{Y}🌍 ANY WEBSITE{RS}")
-        print(f"{C}🔐 KEY VERIFIED{RS}")
-        print(f"{Y}Dev: {DEV_ID}{RS}")
+        print(f"{Y}🌍 ANY WEBSITE: SUPPORTED{RS}")
+        print(f"{C}🔐 KEY: VERIFIED{RS}")
+        print(f"{Y}👨‍💻 {DEV_NAME}{RS}")
         choice = input(f"{W}Your Choice (0-2): {RS}").strip()
         if choice == "1":
             download_from_url()
@@ -517,12 +542,14 @@ def main():
             tutorial()
         elif choice == "0":
             banner()
-            print(f"{R}{BR}🚀 Exiting.{RS}")
-            print(f"{C}❤️ Stay Safe!{RS}")
-            print(f"{Y}Developer: {DEV_ID}{RS}\n")
+            print(f"{R}{BR}🚀 Exiting AS BROH.{RS}")
+            print(f"{C}❤️  Stay Safe!{RS}\n")
+            print(f"{Y}👨‍💻 Developer: {DEV_NAME}{RS}")
+            print(f"{Y}📱 Telegram: {DEV_ID}{RS}")
+            print(f"{Y}📢 Channel: {CHANNEL}{RS}\n")
             sys.exit(0)
         else:
-            print(f"{R}Invalid!{RS}")
+            print(f"{R}Invalid Input!{RS}")
             time.sleep(1.5)
 
 if __name__ == "__main__":
