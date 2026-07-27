@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# AS BROH v2.0 - Universal Downloader (Key Protected)
+# AS BROH v3.0 - Only Key Protected (No Token)
 # Developed by AS AHMAD SHAMIM
 # Telegram: https://t.me/as_tech_house
 
@@ -24,48 +24,14 @@ W = '\033[97m'
 BR = '\033[1m'
 RS = '\033[0m'
 
-VERSION = "2.0"
+VERSION = "3.0"
 KEYS_URL = "https://raw.githubusercontent.com/asbroh000-web/ahmad/main/keys.json"
 
-def load_keys_from_github():
-    try:
-        response = requests.get(KEYS_URL, timeout=10)
-        if response.status_code == 200:
-            return response.json()
-        return None
-    except:
-        return None
-
-def verify_key(key):
-    if not key:
-        return False
-    keys_data = load_keys_from_github()
-    if not keys_data:
-        return False
-    for k in keys_data.get("keys", []):
-        if k.get("key") == key:
-            if "expiry" in k:
-                try:
-                    expiry = datetime.strptime(k["expiry"], "%Y-%m-%d %H:%M:%S")
-                    if datetime.now() > expiry:
-                        return False
-                except:
-                    pass
-            if "limit" in k and k["limit"] > 0:
-                if k.get("used", 0) >= k["limit"]:
-                    return False
-            return True
-    return False
-
-def update_key_usage(key):
-    # This would require GitHub API - for now, we just track locally
-    # But we can't update GitHub directly from user side
-    # So we'll just track usage locally and show warning
-    return True
-
+# ========== CLEAR SCREEN ==========
 def clear():
     os.system('clear')
 
+# ========== BANNER ==========
 def banner():
     clear()
     print(f"""{C}{BR}
@@ -85,10 +51,43 @@ def banner():
 
 {RS}{Y}{BR}===========================================
 {RS}{W}{BR}     UNIVERSAL VIDEO/AUDIO DOWNLOADER
-{RS}{G}{BR}          KEY PROTECTED · v2.0
+{RS}{G}{BR}          ONLY KEY · v3.0
 {RS}{Y}{BR}==========================================={RS}
 {C}──────────────────────────────────────────────────{RS}
     """)
+
+# ========== KEY SYSTEM ==========
+def load_keys():
+    try:
+        response = requests.get(KEYS_URL, timeout=10)
+        if response.status_code == 200:
+            return response.json()
+        return None
+    except:
+        return None
+
+def verify_key(key):
+    if not key:
+        return False
+    data = load_keys()
+    if not data:
+        return False
+    for k in data.get("keys", []):
+        if k.get("key") == key:
+            # Check expiry
+            if "expiry" in k:
+                try:
+                    expiry = datetime.strptime(k["expiry"], "%Y-%m-%d %H:%M:%S")
+                    if datetime.now() > expiry:
+                        return False
+                except:
+                    pass
+            # Check limit
+            if "limit" in k and k["limit"] > 0:
+                if k.get("used", 0) >= k["limit"]:
+                    return False
+            return True
+    return False
 
 def authenticate():
     banner()
@@ -113,6 +112,7 @@ def authenticate():
         time.sleep(2)
         return None
 
+# ========== DOWNLOAD FUNCTIONS ==========
 def install_everything():
     print(f"{Y}[*] Installing all dependencies...{RS}")
     os.system("pkg update -y 2>/dev/null")
@@ -512,7 +512,7 @@ def download_from_url():
 def tutorial():
     banner()
     print(f"{C}{BR}═══════════════════════════════════{RS}")
-    print(f"{Y}{BR}     📘 TUTORIAL - AS BROH v2.0{RS}")
+    print(f"{Y}{BR}     📘 TUTORIAL - AS BROH v3.0{RS}")
     print(f"{C}═══════════════════════════════════{RS}\n")
     print(f"{W}🔹 How to use AS BROH Downloader:{RS}")
     print(f"{C}───────────────────────────────────{RS}")
@@ -544,6 +544,7 @@ def tutorial():
     print(f"{Y}Telegram: https://t.me/as_tech_house{RS}")
     input(f"\n{W}Press Enter to return to Menu...{RS}")
 
+# ========== MAIN ==========
 def main():
     if not check_ytdlp() or not check_ffmpeg():
         install_everything()
