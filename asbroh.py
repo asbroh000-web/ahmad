@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# AS BROH v4.2 - AUTO UPDATE LOOP FIXED
+# AS BROH v4.3 - Developer Info + Clickable Links
 # Developed by AS AHMAD SHAMIM
 # Telegram: https://t.me/asahmadshamim
 # Channel: https://t.me/as_tech_house
@@ -15,7 +15,7 @@ import requests
 from datetime import datetime
 
 # ========== CONFIG ==========
-VERSION = "4.2"
+VERSION = "4.3"
 DEV_NAME = "AS AHMAD SHAMIM"
 DEV_ID = "@asahmadshamim"
 CHANNEL = "https://t.me/as_tech_house"
@@ -60,7 +60,7 @@ def banner():
 
 {RS}{Y}{BR}===========================================
 {RS}{W}{BR}     UNIVERSAL VIDEO/AUDIO DOWNLOADER
-{RS}{G}{BR}     LOOP FIXED · v4.2
+{RS}{G}{BR}     DEV INFO · v4.3
 {RS}{Y}{BR}==========================================={RS}
 {C}──────────────────────────────────────────────────{RS}
     """)
@@ -556,7 +556,7 @@ def download_from_url():
 def tutorial():
     banner()
     print(f"{C}{BR}═══════════════════════════════════{RS}")
-    print(f"{Y}{BR}     📘 TUTORIAL - AS BROH v4.2{RS}")
+    print(f"{Y}{BR}     📘 TUTORIAL - AS BROH v4.3{RS}")
     print(f"{C}═══════════════════════════════════{RS}\n")
     print(f"{W}📌 How to use:{RS}")
     print(f"{C}───────────────────────────────────{RS}")
@@ -584,8 +584,19 @@ def tutorial():
 def main():
     global current_key
     
-    # STEP 1: LIVE CHECK - Dependencies
+    # STEP 1: Show Developer Info First
     banner()
+    print(f"{Y}{BR}👨‍💻 DEVELOPER INFO{RS}")
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
+    print(f"{Y}Name: {DEV_NAME}{RS}")
+    print(f"{Y}Telegram: {DEV_ID}{RS}")
+    print(f"{Y}Channel: {CHANNEL}{RS}")
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
+    print(f"{W}Contact developer for KEY or support.{RS}")
+    print(f"{W}Click on links above to open Telegram.{RS}\n")
+    time.sleep(2)
+    
+    # STEP 2: LIVE CHECK - Dependencies
     print(f"{Y}{BR}🔍 LIVE SYSTEM CHECK{RS}")
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
     
@@ -622,17 +633,20 @@ def main():
         time.sleep(2)
         sys.exit(1)
     
-    # STEP 2: KEY verification
+    # STEP 3: KEY verification
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
     print(f"{Y}{BR}🔐 ENTER KEY{RS}")
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
     print(f"{W}Enter your key to use AS BROH{RS}")
-    print(f"{Y}If you don't have key, contact developer.{RS}\n")
+    print(f"{Y}If you don't have key, contact developer above.{RS}\n")
     
     key = input(f"{G}Enter Key: {RS}").strip()
     if not key:
         print(f"{R}❌ KEY required!{RS}")
-        time.sleep(2)
+        print(f"{Y}Contact Developer:{RS}")
+        print(f"{Y}📱 {DEV_ID}{RS}")
+        print(f"{Y}📢 {CHANNEL}{RS}")
+        time.sleep(3)
         sys.exit(1)
     
     print(f"{Y}[*] Verifying KEY...{RS}", end=" ")
@@ -648,7 +662,7 @@ def main():
         print(f"{G}✅ {msg}{RS}")
         current_key = key
     
-    # Show developer info
+    # Show developer info again after verification
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
     print(f"{Y}👨‍💻 Developer: {DEV_NAME}{RS}")
     print(f"{Y}📱 Telegram: {DEV_ID}{RS}")
@@ -657,7 +671,7 @@ def main():
     print(f"{G}✅ All checks passed!{RS}")
     time.sleep(2)
     
-    # STEP 3: Main menu
+    # STEP 4: Main menu
     while True:
         banner()
         print(f"{Y}{BR}   📌 MAIN MENU{RS}")
