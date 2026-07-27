@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# AS BROH v3.3 - PROFESSIONAL EDITION
+# AS BROH v4.1 - LIVE CHECK EVERY TIME
 # Developed by AS AHMAD SHAMIM
 # Telegram: https://t.me/asahmadshamim
 # Channel: https://t.me/as_tech_house
@@ -15,7 +15,7 @@ import requests
 from datetime import datetime
 
 # ========== CONFIG ==========
-VERSION = "3.3"
+VERSION = "4.1"
 DEV_NAME = "AS AHMAD SHAMIM"
 DEV_ID = "@asahmadshamim"
 CHANNEL = "https://t.me/as_tech_house"
@@ -32,6 +32,9 @@ C = '\033[96m'
 W = '\033[97m'
 BR = '\033[1m'
 RS = '\033[0m'
+
+# ========== GLOBAL ==========
+current_key = None
 
 # ========== CLEAR ==========
 def clear():
@@ -57,21 +60,12 @@ def banner():
 
 {RS}{Y}{BR}===========================================
 {RS}{W}{BR}     UNIVERSAL VIDEO/AUDIO DOWNLOADER
-{RS}{G}{BR}        PROFESSIONAL · v3.3
+{RS}{G}{BR}        LIVE CHECK · v4.1
 {RS}{Y}{BR}==========================================={RS}
 {C}──────────────────────────────────────────────────{RS}
     """)
 
-
-# ========== INSTALL DEPENDENCIES ==========
-def install_dependencies():
-    print(f"{Y}[*] Installing dependencies...{RS}")
-    os.system("pkg update -y 2>/dev/null")
-    os.system("pkg install python ffmpeg wget -y 2>/dev/null")
-    os.system("python -m pip install yt-dlp requests 2>/dev/null")
-    print(f"{G}[+] All dependencies installed!{RS}")
-    time.sleep(1)
-
+# ========== CHECK DEPENDENCIES ==========
 def check_ytdlp():
     try:
         subprocess.run(["yt-dlp", "--version"], capture_output=True, check=True)
@@ -86,28 +80,143 @@ def check_ffmpeg():
     except:
         return False
 
-# ========== KEY SYSTEM ==========
+def install_dependencies():
+    print(f"{Y}[*] Installing dependencies...{RS}")
+    os.system("pkg update -y 2>/dev/null")
+    os.system("pkg install python ffmpeg wget -y 2>/dev/null")
+    os.system("python -m pip install yt-dlp requests 2>/dev/null")
+    print(f"{G}[+] All dependencies installed!{RS}")
+    time.sleep(1)
+
+# ========== LIVE KEY CHECK ==========
 def verify_key(key):
     if not key:
-        return False
+        return False, "KEY is empty"
     try:
         r = requests.get(KEYS_URL, timeout=10)
         if r.status_code != 200:
-            return False
+            return False, f"GitHub unreachable (HTTP {r.status_code})"
         data = r.json()
         for k in data.get("keys", []):
             if k.get("key") == key:
                 if "expiry" in k:
                     exp = datetime.strptime(k["expiry"], "%Y-%m-%d %H:%M:%S")
                     if datetime.now() > exp:
-                        return False
+                        return False, f"KEY expired on {k['expiry']}"
                 if "limit" in k and k["limit"] > 0:
-                    if k.get("used", 0) >= k["limit"]:
-                        return False
-                return True
-        return False
+                    used = k.get("used", 0)
+                    if used >= k["limit"]:
+                        return False, f"KEY usage limit exceeded ({used}/{k['limit']})"
+                return True, f"Welcome {k.get('username', 'User')}!"
+        return False, "KEY not found in system"
+    except Exception as e:
+        return False, f"Network error: {e}"
+
+# ========== LIVE UPDATE CHECK ==========
+def check_update():
+    try:
+        r = requests.get(GITHUB_RAW, timeout=10)
+        if r.status_code == 200:
+            content = r.text
+            m = re.search(r'VERSION\s*=\s*"([\d.]+)"', content)
+            if m:
+                latest = m.group(1)
+                if latest != VERSION:
+                    return True, latest
+                return False, None
+        return False, None
     except:
+        return False, None
+
+# ========== LIVE CHECK (EVERY TIME) ==========
+def live_check(show_banner=True):
+    global current_key
+    
+    if show_banner:
+        banner()
+    
+    print(f"{Y}{BR}🔍 LIVE SYSTEM CHECK{RS}")
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
+    
+    all_ok = True
+    
+    # Check 1: Dependencies
+    print(f"{Y}[*] Dependencies...{RS}", end=" ")
+    if not check_ytdlp() or not check_ffmpeg():
+        print(f"{R}❌ Missing{RS}")
+        print(f"{Y}[!] Required: yt-dlp and ffmpeg{RS}")
+        fix = input(f"{G}Install now? (y/n): {RS}").strip().lower()
+        if fix == "y":
+            install_dependencies()
+            print(f"{G}✅ Installed!{RS}")
+        else:
+            print(f"{R}❌ Cannot proceed.{RS}")
+            return False
+    else:
+        print(f"{G}✅ OK{RS}")
+    
+    # Check 2: GitHub connection
+    print(f"{Y}[*] GitHub connection...{RS}", end=" ")
+    try:
+        r = requests.get(KEYS_URL, timeout=5)
+        if r.status_code == 200:
+            print(f"{G}✅ OK{RS}")
+        else:
+            print(f"{R}❌ (HTTP {r.status_code}){RS}")
+            print(f"{Y}[!] Check internet or try VPN{RS}")
+            input(f"{W}Press Enter to retry...{RS}")
+            return False
+    except:
+        print(f"{R}❌ Network error{RS}")
+        print(f"{Y}[!] Check internet connection{RS}")
+        input(f"{W}Press Enter to retry...{RS}")
         return False
+    
+    # Check 3: KEY status
+    if current_key:
+        print(f"{Y}[*] KEY status...{RS}", end=" ")
+        valid, msg = verify_key(current_key)
+        if valid:
+            print(f"{G}✅ Active{RS}")
+        else:
+            print(f"{R}❌ {msg}{RS}")
+            print(f"{Y}Contact Developer:{RS}")
+            print(f"{Y}📱 {DEV_ID}{RS}")
+            print(f"{Y}📢 {CHANNEL}{RS}")
+            input(f"{W}Press Enter to exit...{RS}")
+            return False
+    else:
+        print(f"{Y}[*] No KEY loaded{RS}")
+        return False
+    
+    # Check 4: Update
+    print(f"{Y}[*] Update check...{RS}", end=" ")
+    has_update, latest = check_update()
+    if has_update:
+        print(f"{G}✅ New version {latest} available{RS}")
+        print(f"{Y}[!] Update available{RS}")
+        fix = input(f"{G}Update now? (y/n): {RS}").strip().lower()
+        if fix == "y":
+            try:
+                r = requests.get(GITHUB_RAW, timeout=10)
+                if r.status_code == 200:
+                    with open("/sdcard/asbroh.py", "w") as f:
+                        f.write(r.text)
+                    print(f"{G}[+] Update complete! Restarting...{RS}")
+                    time.sleep(2)
+                    os.execv(sys.executable, [sys.executable] + sys.argv)
+            except:
+                print(f"{R}[!] Update failed{RS}")
+                return False
+        else:
+            print(f"{Y}[!] Skipping update{RS}")
+    else:
+        print(f"{G}✅ Latest version{RS}")
+    
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
+    print(f"{G}✅ All checks passed!{RS}")
+    time.sleep(1)
+    return True
 
 # ========== REFRESH GALLERY ==========
 def refresh_gallery():
@@ -117,14 +226,6 @@ def refresh_gallery():
         print(f"{G}[+] Gallery refreshed!{RS}")
     except:
         pass
-
-# ========== FORMAT SIZE ==========
-def format_size(bytes):
-    for unit in ['B', 'KB', 'MB', 'GB']:
-        if bytes < 1024.0:
-            return f"{bytes:.1f} {unit}"
-        bytes /= 1024.0
-    return f"{bytes:.1f} TB"
 
 # ========== DOWNLOAD ==========
 def clean_url(url):
@@ -373,7 +474,6 @@ def download_audio(url, quality_label):
         print(f"\n{R}{BR}[✘] FAILED.{RS}")
 
 def quality_menu(mode):
-    # Size estimates
     sizes = {
         "video": {"1": "~50 MB", "2": "~80 MB", "3": "~150 MB", "4": "~250 MB"},
         "audio": {"1": "~3 MB", "2": "~5 MB", "3": "~8 MB", "4": "~12 MB"}
@@ -411,6 +511,14 @@ def quality_menu(mode):
             time.sleep(1)
 
 def download_from_url():
+    global current_key
+    
+    # LIVE CHECK before download
+    if not live_check(show_banner=False):
+        print(f"{R}❌ System check failed!{RS}")
+        time.sleep(2)
+        return
+    
     banner()
     print(f"{R}{BR}═══ UNIVERSAL DOWNLOADER ═══{RS}\n")
     print(f"{Y}🌍 Paste ANY video URL{RS}")
@@ -441,21 +549,24 @@ def download_from_url():
 def tutorial():
     banner()
     print(f"{C}{BR}═══════════════════════════════════{RS}")
-    print(f"{Y}{BR}     📘 TUTORIAL - AS BROH v3.3{RS}")
+    print(f"{Y}{BR}     📘 TUTORIAL - AS BROH v4.1{RS}")
     print(f"{C}═══════════════════════════════════{RS}\n")
     print(f"{W}📌 How to use:{RS}")
     print(f"{C}───────────────────────────────────{RS}")
     print(f"{W}1. Enter your KEY{RS}")
-    print(f"{W}2. Select [1] Download Media{RS}")
-    print(f"{W}3. Paste any video URL{RS}")
-    print(f"{W}4. Choose Video (MP4) or Audio (MP3){RS}")
-    print(f"{W}5. Select quality{RS}")
-    print(f"{W}6. Download starts automatically!{RS}")
+    print(f"{W}2. LIVE CHECK runs automatically{RS}")
+    print(f"{W}3. Select [1] Download Media{RS}")
+    print(f"{W}4. Paste any video URL{RS}")
+    print(f"{W}5. Choose Video (MP4) or Audio (MP3){RS}")
+    print(f"{W}6. Select quality{RS}")
+    print(f"{W}7. Download starts automatically!{RS}")
     print(f"{G}   File saved in: /sdcard/Download/{RS}\n")
     print(f"{G}{BR}✅ TIPS:{RS}")
+    print(f"{C}• LIVE CHECK runs before every action{RS}")
     print(f"{C}• Use 'Best' quality if download fails{RS}")
     print(f"{C}• KEY works on ANY device{RS}")
     print(f"{C}• Check Gallery after download{RS}")
+    print(f"{C}• Use [3] to check for updates{RS}")
     print(f"{C}───────────────────────────────────{RS}")
     print(f"{Y}👨‍💻 Developer: {DEV_NAME}{RS}")
     print(f"{Y}📱 Telegram: {DEV_ID}{RS}")
@@ -464,55 +575,104 @@ def tutorial():
 
 # ========== MAIN ==========
 def main():
-    # Check dependencies first
-    if not check_ytdlp() or not check_ffmpeg():
-        install_dependencies()
+    global current_key
     
-    # Check for updates
-    check_update()
-    
-    # KEY verification
+    # STEP 1: LIVE CHECK - Dependencies
     banner()
-    print(f"{Y}{BR}🔐 KEY REQUIRED{RS}")
+    print(f"{Y}{BR}🔍 LIVE SYSTEM CHECK{RS}")
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
+    
+    # Check dependencies
+    print(f"{Y}[*] Dependencies...{RS}", end=" ")
+    if not check_ytdlp() or not check_ffmpeg():
+        print(f"{R}❌ Missing{RS}")
+        print(f"{Y}[!] Required: yt-dlp and ffmpeg{RS}")
+        fix = input(f"{G}Install now? (y/n): {RS}").strip().lower()
+        if fix == "y":
+            install_dependencies()
+            print(f"{G}✅ Installed!{RS}")
+        else:
+            print(f"{R}❌ Cannot proceed.{RS}")
+            time.sleep(2)
+            sys.exit(1)
+    else:
+        print(f"{G}✅ OK{RS}")
+    
+    # Check GitHub connection
+    print(f"{Y}[*] GitHub connection...{RS}", end=" ")
+    try:
+        r = requests.get(KEYS_URL, timeout=5)
+        if r.status_code == 200:
+            print(f"{G}✅ OK{RS}")
+        else:
+            print(f"{R}❌ (HTTP {r.status_code}){RS}")
+            print(f"{Y}[!] Check internet or try VPN{RS}")
+            time.sleep(2)
+            sys.exit(1)
+    except:
+        print(f"{R}❌ Network error{RS}")
+        print(f"{Y}[!] Check internet connection{RS}")
+        time.sleep(2)
+        sys.exit(1)
+    
+    # STEP 2: KEY verification
+    print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
+    print(f"{Y}{BR}🔐 ENTER KEY{RS}")
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
     print(f"{W}Enter your key to use AS BROH{RS}")
     print(f"{Y}If you don't have key, contact developer.{RS}\n")
+    
     key = input(f"{G}Enter Key: {RS}").strip()
-    if not verify_key(key):
-        print(f"{R}❌ Invalid Key!{RS}")
+    if not key:
+        print(f"{R}❌ KEY required!{RS}")
+        time.sleep(2)
+        sys.exit(1)
+    
+    print(f"{Y}[*] Verifying KEY...{RS}", end=" ")
+    valid, msg = verify_key(key)
+    if not valid:
+        print(f"{R}❌ {msg}{RS}")
         print(f"{Y}Contact Developer:{RS}")
         print(f"{Y}📱 {DEV_ID}{RS}")
         print(f"{Y}📢 {CHANNEL}{RS}")
         time.sleep(3)
         sys.exit(1)
+    else:
+        print(f"{G}✅ {msg}{RS}")
+        current_key = key
     
-    # Show developer info after verification
-    print(f"\n{G}✅ Key Verified!{RS}")
+    # Show developer info
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
     print(f"{Y}👨‍💻 Developer: {DEV_NAME}{RS}")
     print(f"{Y}📱 Telegram: {DEV_ID}{RS}")
     print(f"{Y}📢 Channel: {CHANNEL}{RS}")
     print(f"{C}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RS}")
+    print(f"{G}✅ All checks passed!{RS}")
     time.sleep(2)
     
+    # STEP 3: Main menu
     while True:
         banner()
         print(f"{Y}{BR}   📌 MAIN MENU{RS}")
         print(f"{C} ────────────────────────────{RS}")
         print(f"{B}   [1] Download Media{RS}")
         print(f"{B}   [2] Tutorial{RS}")
+        print(f"{B}   [3] Check for Updates{RS}")
         print(f"{R}   [0] Exit{RS}")
         print(f"{C} ────────────────────────────{RS}")
         print(f"{G}✅ VIDEO + AUDIO = MP4{RS}")
         print(f"{G}✅ AUDIO ONLY = MP3{RS}")
         print(f"{Y}🌍 ANY WEBSITE: SUPPORTED{RS}")
-        print(f"{C}🔐 KEY: VERIFIED{RS}")
+        print(f"{C}🔐 KEY: VERIFIED (LIVE){RS}")
         print(f"{Y}👨‍💻 {DEV_NAME}{RS}")
-        choice = input(f"{W}Your Choice (0-2): {RS}").strip()
+        choice = input(f"{W}Your Choice (0-3): {RS}").strip()
         if choice == "1":
             download_from_url()
         elif choice == "2":
             tutorial()
+        elif choice == "3":
+            check_update()
+            input(f"\n{W}Press Enter to continue...{RS}")
         elif choice == "0":
             banner()
             print(f"{R}{BR}🚀 Exiting AS BROH.{RS}")
