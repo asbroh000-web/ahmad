@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# AS BROH v4.1 - LIVE CHECK EVERY TIME
+# AS BROH v4.2 - AUTO UPDATE LOOP FIXED
 # Developed by AS AHMAD SHAMIM
 # Telegram: https://t.me/asahmadshamim
 # Channel: https://t.me/as_tech_house
@@ -15,7 +15,7 @@ import requests
 from datetime import datetime
 
 # ========== CONFIG ==========
-VERSION = "4.1"
+VERSION = "4.2"
 DEV_NAME = "AS AHMAD SHAMIM"
 DEV_ID = "@asahmadshamim"
 CHANNEL = "https://t.me/as_tech_house"
@@ -60,7 +60,7 @@ def banner():
 
 {RS}{Y}{BR}===========================================
 {RS}{W}{BR}     UNIVERSAL VIDEO/AUDIO DOWNLOADER
-{RS}{G}{BR}        LIVE CHECK · v4.1
+{RS}{G}{BR}     LOOP FIXED · v4.2
 {RS}{Y}{BR}==========================================={RS}
 {C}──────────────────────────────────────────────────{RS}
     """)
@@ -112,7 +112,7 @@ def verify_key(key):
     except Exception as e:
         return False, f"Network error: {e}"
 
-# ========== LIVE UPDATE CHECK ==========
+# ========== UPDATE CHECK (NO AUTO LOOP) ==========
 def check_update():
     try:
         r = requests.get(GITHUB_RAW, timeout=10)
@@ -122,13 +122,29 @@ def check_update():
             if m:
                 latest = m.group(1)
                 if latest != VERSION:
-                    return True, latest
-                return False, None
-        return False, None
+                    return True, latest, content
+                return False, None, None
+        return False, None, None
     except:
-        return False, None
+        return False, None, None
 
-# ========== LIVE CHECK (EVERY TIME) ==========
+def perform_update():
+    print(f"{Y}[!] Downloading update...{RS}")
+    try:
+        r = requests.get(GITHUB_RAW, timeout=10)
+        if r.status_code == 200:
+            with open("/sdcard/asbroh.py", "w") as f:
+                f.write(r.text)
+            print(f"{G}[+] Update downloaded!{RS}")
+            print(f"{Y}[!] Please restart the tool manually.{RS}")
+            print(f"{Y}[!] Run: python asbroh.py{RS}")
+            time.sleep(3)
+            sys.exit(0)
+    except Exception as e:
+        print(f"{R}[!] Update failed: {e}{RS}")
+        return False
+
+# ========== LIVE CHECK ==========
 def live_check(show_banner=True):
     global current_key
     
@@ -191,23 +207,14 @@ def live_check(show_banner=True):
     
     # Check 4: Update
     print(f"{Y}[*] Update check...{RS}", end=" ")
-    has_update, latest = check_update()
+    has_update, latest, _ = check_update()
     if has_update:
         print(f"{G}✅ New version {latest} available{RS}")
         print(f"{Y}[!] Update available{RS}")
         fix = input(f"{G}Update now? (y/n): {RS}").strip().lower()
         if fix == "y":
-            try:
-                r = requests.get(GITHUB_RAW, timeout=10)
-                if r.status_code == 200:
-                    with open("/sdcard/asbroh.py", "w") as f:
-                        f.write(r.text)
-                    print(f"{G}[+] Update complete! Restarting...{RS}")
-                    time.sleep(2)
-                    os.execv(sys.executable, [sys.executable] + sys.argv)
-            except:
-                print(f"{R}[!] Update failed{RS}")
-                return False
+            perform_update()
+            return False
         else:
             print(f"{Y}[!] Skipping update{RS}")
     else:
@@ -549,7 +556,7 @@ def download_from_url():
 def tutorial():
     banner()
     print(f"{C}{BR}═══════════════════════════════════{RS}")
-    print(f"{Y}{BR}     📘 TUTORIAL - AS BROH v4.1{RS}")
+    print(f"{Y}{BR}     📘 TUTORIAL - AS BROH v4.2{RS}")
     print(f"{C}═══════════════════════════════════{RS}\n")
     print(f"{W}📌 How to use:{RS}")
     print(f"{C}───────────────────────────────────{RS}")
@@ -671,7 +678,16 @@ def main():
         elif choice == "2":
             tutorial()
         elif choice == "3":
-            check_update()
+            has_update, latest, _ = check_update()
+            if has_update:
+                print(f"{G}[+] New version {latest} available!{RS}")
+                fix = input(f"{G}Update now? (y/n): {RS}").strip().lower()
+                if fix == "y":
+                    perform_update()
+                else:
+                    print(f"{Y}[!] Skipping update{RS}")
+            else:
+                print(f"{G}[+] You have the latest version ({VERSION}){RS}")
             input(f"\n{W}Press Enter to continue...{RS}")
         elif choice == "0":
             banner()
