@@ -15,6 +15,13 @@
             "expiry": "2027-07-27 23:59:59"
         },
         {
+            "username": "channel token",
+            "key": "AS_AHMAD_SHAMIM_0022_FORUSER",
+            "limit": 0,
+            "used": 0,
+            "expiry": "2027-07-27 23:59:59"
+        },
+        {
             "username": "jony",
             "key": "JONY_30D_10_2026",
             "limit": 10,
